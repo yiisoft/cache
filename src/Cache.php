@@ -35,8 +35,8 @@ final class Cache implements CacheInterface
     private readonly CacheItems $items;
 
     /**
-     * @var Ttl The default TTL for a cache entry. null meaning infinity, negative or zero results in the
-     * cache key deletion. This value is used by {@see getOrSet()}, if the duration is not explicitly given.
+     * The default TTL for a cache entry. "Forever" means infinity, negative or zero results in the cache key deletion.
+     * This value is used by {@see getOrSet()}, if the TTL is not explicitly given.
      */
     private readonly Ttl $defaultTtl;
 
@@ -65,12 +65,10 @@ final class Cache implements CacheInterface
         ?Dependency $dependency = null,
         float $beta = 1.0,
     ) {
-        $ttlObj = Ttl::from($ttl ?? $this->defaultTtl);
-
         $key = CacheKeyNormalizer::normalize($key);
         $value = $this->getValue($key, $beta);
 
-        return $value ?? $this->setAndGet($key, $callable, $ttlObj, $dependency);
+        return $value ?? $this->setAndGet($key, $callable, $ttl, $dependency);
     }
 
     public function remove(mixed $key): void
@@ -120,7 +118,7 @@ final class Cache implements CacheInterface
      * @param callable $callable The callable or closure that will be used to generate a value to be cached.
      * @psalm-param callable(\Psr\SimpleCache\CacheInterface): mixed $callable
      *
-     * @param DateInterval|int|Ttl|null $ttl The TTL of this value. If not set, default value is used.
+     * @param Ttl|DateInterval|int|null $ttl The TTL of this value. If not set, default value is used.
      * @param Dependency|null $dependency The dependency of the cache value.
      *
      * @throws InvalidArgumentException Must be thrown if the `$key` or `$ttl` is not a legal value.
