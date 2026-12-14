@@ -20,7 +20,6 @@ use function is_string;
  * $seconds = $ttl->toSeconds(); // 300
  * ```
  *
- * @psalm-immutable
  */
 final class Ttl
 {
@@ -66,7 +65,7 @@ final class Ttl
      *
      * @throws TypeError For invalid TTL values types.
      *
-     * @psalm-return self
+     * @return self
      *
      * Example usage:
      *  ```php

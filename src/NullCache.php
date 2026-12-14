@@ -52,11 +52,13 @@ final class NullCache implements CacheInterface
     public function getMultiple(iterable $keys, mixed $default = null): iterable
     {
         $keys = $this->iterableToArray($keys);
-        /** @psalm-suppress RedundantCondition */
         $this->validateKeys($keys);
         return array_fill_keys($keys, $default);
     }
 
+    /**
+     * @param iterable<array-key, mixed> $values
+     */
     public function setMultiple(iterable $values, int|DateInterval|null $ttl = null): bool
     {
         $values = $this->iterableToArray($values);
@@ -67,7 +69,6 @@ final class NullCache implements CacheInterface
     public function deleteMultiple(iterable $keys): bool
     {
         $keys = $this->iterableToArray($keys);
-        /** @psalm-suppress RedundantCondition */
         $this->validateKeys($keys);
         return true;
     }
@@ -81,9 +82,9 @@ final class NullCache implements CacheInterface
     /**
      * Converts iterable to array.
      *
-     * @psalm-template T
-     * @psalm-param iterable<T> $iterable
-     * @psalm-return array<array-key,T>
+     * @template T
+     * @param iterable<T> $iterable
+     * @return array<array-key,T>
      */
     private function iterableToArray(iterable $iterable): array
     {
@@ -98,7 +99,7 @@ final class NullCache implements CacheInterface
     }
 
     /**
-     * @psalm-assert string[] $keys
+     * @param string[] $keys
      */
     private function validateKeys(array $keys): void
     {
@@ -107,6 +108,9 @@ final class NullCache implements CacheInterface
         }
     }
 
+    /**
+     * @param array<array-key, mixed> $values
+     */
     private function validateKeysOfValues(array $values): void
     {
         $keys = array_map(strval(...), array_keys($values));

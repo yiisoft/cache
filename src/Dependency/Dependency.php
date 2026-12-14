@@ -34,8 +34,7 @@ abstract class Dependency
     protected bool $isReusable = false;
 
     /**
-     * @var array Static storage of cached data for reusable dependencies.
-     * @psalm-var array<string, mixed>
+     * @var array<string, mixed> Static storage of cached data for reusable dependencies.
      */
     private static array $reusableData = [];
 
@@ -121,12 +120,13 @@ abstract class Dependency
     /**
      * Converts iterable to array.
      *
-     * @return array
+     * @param iterable<array-key, mixed> $iterable
+     *
+     * @return array<array-key, mixed>
      */
     protected function iterableToArray(iterable $iterable): array
     {
-        /** @psalm-suppress RedundantCast */
-        return $iterable instanceof Traversable ? iterator_to_array($iterable) : (array) $iterable;
+        return $iterable instanceof Traversable ? iterator_to_array($iterable) : $iterable;
     }
 
     /**
