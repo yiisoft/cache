@@ -99,7 +99,7 @@ $ttl = Ttl::from(Ttl::seconds(500));
 ```
 
 A string is cast to an integer, so a non-numeric string such as `'abc'` results in `0`, which means that the value
-expires immediately. Passing a value of another type, for example `1.5`, throws a `TypeError`.
+expires immediately.
 
 ### Using `Ttl` with Yii cache wrapper
 
