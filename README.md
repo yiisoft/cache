@@ -135,8 +135,8 @@ $cache->set('key4', 'value4', Ttl::days(1)->toSeconds());     // 1 day
 $cache->set('key5', 'value5', Ttl::forever()->toSeconds());   // no expiration
 ```
 
-`PrefixedCache` and the PSR-16 methods of `Cache::psr()` also accept a `Ttl` object as is, but this is deprecated and will
-be removed in the next major version — pass `toSeconds()` to them as well.
+`PrefixedCache` also accepts a `Ttl` object as is, but this is deprecated and will be removed in the next major
+version — pass `toSeconds()` to it as well.
 
 ### Accessing the TTL value
 

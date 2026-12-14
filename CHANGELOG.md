@@ -2,8 +2,8 @@
 
 ## 3.2.1 under development
 
-- Chg #167: Deprecate passing `Ttl` object to PSR-16 methods of `PrefixedCache` and `Cache::psr()`, use seconds,
-  `DateInterval` or `null` instead (@vjik)
+- Chg #167: Deprecate passing `Ttl` object to PSR-16 methods of `PrefixedCache`, use seconds, `DateInterval` or
+  `null` instead (@vjik)
 - Enh #153: Explicitly import classes and functions in "use" section (@mspirkov)
 - Enh #154: Remove unnecessary files from Composer package (@mspirkov)
 - Enh #159: Explicitly import functions in "use" section (@vjik)

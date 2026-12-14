@@ -33,16 +33,9 @@ final class DependencyAwareCache implements PsrSimpleCacheInterface
         return $this->checkAndGetValue($key, $value, $default);
     }
 
-    /**
-     * @param Ttl|int|DateInterval|null $ttl The TTL value of this item. `Ttl` is converted to seconds, other types are
-     * passed to the underlying cache as is.
-     *
-     * Passing a `Ttl` object is deprecated. Use the number of seconds (`Ttl::toSeconds()`), a `DateInterval` or `null`
-     * instead. It will be removed in the next major version.
-     */
-    public function set(string $key, mixed $value, Ttl|int|DateInterval|null $ttl = null): bool
+    public function set(string $key, mixed $value, int|DateInterval|null $ttl = null): bool
     {
-        return $this->handler->set($key, $value, $ttl instanceof Ttl ? $ttl->toSeconds() : $ttl);
+        return $this->handler->set($key, $value, $ttl);
     }
 
     public function delete($key): bool
@@ -66,16 +59,9 @@ final class DependencyAwareCache implements PsrSimpleCacheInterface
         return $values;
     }
 
-    /**
-     * @param Ttl|int|DateInterval|null $ttl The TTL value of the items. `Ttl` is converted to seconds, other types are
-     * passed to the underlying cache as is.
-     *
-     * Passing a `Ttl` object is deprecated. Use the number of seconds (`Ttl::toSeconds()`), a `DateInterval` or `null`
-     * instead. It will be removed in the next major version.
-     */
-    public function setMultiple(iterable $values, Ttl|int|DateInterval|null $ttl = null): bool
+    public function setMultiple(iterable $values, int|DateInterval|null $ttl = null): bool
     {
-        return $this->handler->setMultiple($values, $ttl instanceof Ttl ? $ttl->toSeconds() : $ttl);
+        return $this->handler->setMultiple($values, $ttl);
     }
 
     public function deleteMultiple($keys): bool
