@@ -33,7 +33,7 @@ use function microtime;
 final class TagDependency extends Dependency
 {
     /**
-     * @var array List of tag names for this dependency.
+     * @var string[] List of tag names for this dependency.
      */
     private readonly array $tags;
 
@@ -43,7 +43,7 @@ final class TagDependency extends Dependency
     private readonly ?int $ttl;
 
     /**
-     * @param array|string $tags List of tag names for this dependency.
+     * @param string[]|string $tags List of tag names for this dependency.
      * For a single tag, you may specify it as a string.
      * @param int|null $ttl The TTL value of this item. null means infinity.
      */
@@ -74,7 +74,7 @@ final class TagDependency extends Dependency
      * Invalidates all of the cached values that are associated with any of the specified {@see tags}.
      *
      * @param CacheInterface $cache The cache component that caches the values.
-     * @param array|string $tags List of tag names.
+     * @param string[]|string $tags List of tag names.
      */
     public static function invalidate(CacheInterface $cache, array|string $tags): void
     {
@@ -83,6 +83,9 @@ final class TagDependency extends Dependency
             ->deleteMultiple(self::buildCacheKeys((array) $tags));
     }
 
+    /**
+     * @return array<string, string|float>
+     */
     protected function generateDependencyData(CacheInterface $cache): array
     {
         if (empty($this->tags)) {
@@ -124,6 +127,8 @@ final class TagDependency extends Dependency
     /**
      * Builds array of keys from a given tags.
      *
+     * @param string[] $tags
+     *
      * @return string[]
      */
     private static function buildCacheKeys(array $tags): array
@@ -140,11 +145,11 @@ final class TagDependency extends Dependency
     /**
      * Gets the tags data from the cache storage.
      *
-     * @psalm-return array<array-key, string|null>
+     * @return array<string, string|null>
      */
     private function getTagsData(CacheInterface $cache): array
     {
-        /** @psalm-var array<array-key, string|null> */
+        /** @var array<string, string|null> */
         return $this->iterableToArray($cache
                 ->psr()
                 ->getMultiple(self::buildCacheKeys($this->tags)));

@@ -118,7 +118,7 @@ final class Cache implements CacheInterface
      *
      * @param string $key The unique key of this item in the cache.
      * @param callable $callable The callable or closure that will be used to generate a value to be cached.
-     * @psalm-param callable(\Psr\SimpleCache\CacheInterface): mixed $callable
+     * @param callable(\Psr\SimpleCache\CacheInterface): mixed $callable
      *
      * @param DateInterval|int|Ttl|null $ttl The TTL of this value. If not set, default value is used.
      * @param Dependency|null $dependency The dependency of the cache value.

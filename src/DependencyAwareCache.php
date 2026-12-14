@@ -59,6 +59,9 @@ final class DependencyAwareCache implements PsrSimpleCacheInterface
         return $values;
     }
 
+    /**
+     * @param iterable<array-key, mixed> $values
+     */
     public function setMultiple(iterable $values, Ttl|int|DateInterval|null $ttl = null): bool
     {
         return $this->handler->setMultiple($values, Ttl::from($ttl)->toSeconds());
