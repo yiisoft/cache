@@ -61,7 +61,7 @@ final class Cache implements CacheInterface
     public function getOrSet(
         mixed $key,
         callable $callable,
-        DateInterval|int|null $ttl = null,
+        Ttl|DateInterval|int|null $ttl = null,
         ?Dependency $dependency = null,
         float $beta = 1.0,
     ) {

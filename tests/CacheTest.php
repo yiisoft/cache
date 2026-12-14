@@ -17,6 +17,7 @@ use Yiisoft\Cache\Exception\RemoveCacheException;
 use Yiisoft\Cache\Exception\SetCacheException;
 use Yiisoft\Cache\Metadata\CacheItem;
 use Yiisoft\Cache\DependencyAwareCache;
+use Yiisoft\Cache\Ttl;
 
 use function fclose;
 use function fopen;
@@ -253,31 +254,54 @@ final class CacheTest extends TestCase
 
     public static function ttlDataProvider(): array
     {
-        $interval = new DateInterval('P2Y4DT6H8M');
-
         return [
-            'null' => [null],
-            'int' => [3600],
-            DateInterval::class => [$interval],
+            'null' => [null, null],
+            'int' => [3600, 3600],
+            'Ttl' => [Ttl::minutes(5), 300],
+            DateInterval::class => [new DateInterval('P2Y4DT6H8M'), 2 * 365 * 86400 + 4 * 86400 + 6 * 3600 + 8 * 60],
         ];
     }
 
     #[DataProvider('ttlDataProvider')]
-    public function testConstructorWithOtherDefaultTtl(mixed $ttl): void
+    public function testConstructorWithOtherDefaultTtl(mixed $ttl, ?int $expectedTtl): void
     {
         $cache = new Cache($this->handler, $ttl);
         $cache->getOrSet('key', static fn(): string => 'value');
         $items = $this->getItems($cache);
+        $expectedExpiry = $expectedTtl === null ? null : time() + $expectedTtl;
+        $this->assertSame($expectedExpiry, $items['key']->expiry());
         $this->assertFalse($items['key']->expired(1.0, $cache));
     }
 
     #[DataProvider('ttlDataProvider')]
-    public function testGetOrSetWithOtherTtl(mixed $ttl): void
+    public function testGetOrSetWithOtherTtl(mixed $ttl, ?int $expectedTtl): void
     {
         $cache = new Cache($this->handler);
         $cache->getOrSet('key', static fn(): string => 'value', $ttl);
         $items = $this->getItems($cache);
+        $expectedExpiry = $expectedTtl === null ? null : time() + $expectedTtl;
+        $this->assertSame($expectedExpiry, $items['key']->expiry());
         $this->assertFalse($items['key']->expired(1.0, $cache));
+    }
+
+    public function testGetOrSetWithNullTtlUsesDefaultTtl(): void
+    {
+        $cache = new Cache($this->handler, Ttl::minutes(5));
+
+        $cache->getOrSet('key', static fn(): string => 'value');
+
+        $this->assertSame(time() + 300, $this->getItems($cache)['key']->expiry());
+    }
+
+    public function testGetOrSetWithForeverTtlOverridesDefaultTtl(): void
+    {
+        $cache = new Cache($this->handler, Ttl::minutes(5));
+
+        $cache->getOrSet('key', static fn(): string => 'value', Ttl::forever());
+
+        $this->assertNull($this->getItems($cache)['key']->expiry());
+        // The handler stores "no expiration" as 0.
+        $this->assertSame(0, $this->getInaccessibleProperty($this->handler, 'cache')['key'][1]);
     }
 
     public function testGetOrSetThrowSetCacheException(): void
