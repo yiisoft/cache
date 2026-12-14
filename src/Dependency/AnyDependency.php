@@ -25,7 +25,6 @@ final class AnyDependency extends Dependency
      * @param Dependency[] $dependencies List of dependencies that this dependency is composed of.
      * Each array element must be a dependency object.
      *
-     * @psalm-suppress DocblockTypeContradiction, RedundantConditionGivenDocblockType
      */
     public function __construct(array $dependencies = [])
     {

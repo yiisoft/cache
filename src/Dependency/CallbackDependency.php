@@ -14,6 +14,9 @@ use Yiisoft\Cache\CacheInterface;
  */
 final class CallbackDependency extends Dependency
 {
+    /**
+     * @var callable(CacheInterface): mixed The callback that returns the dependency data.
+     */
     private $callback;
 
     public function __construct(callable $callback)

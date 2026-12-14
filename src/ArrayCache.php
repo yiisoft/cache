@@ -28,7 +28,7 @@ final class ArrayCache implements CacheInterface
     private const EXPIRATION_INFINITY = 0;
     private const EXPIRATION_EXPIRED = -1;
 
-    /** @psalm-var array<string, array{0: mixed, 1: int}> */
+    /** @var array<string, array{0: mixed, 1: int}> */
     private array $cache = [];
 
     public function get(string $key, mixed $default = null): mixed
@@ -79,7 +79,6 @@ final class ArrayCache implements CacheInterface
     public function getMultiple(iterable $keys, mixed $default = null): iterable
     {
         $keys = $this->iterableToArray($keys);
-        /** @psalm-suppress RedundantCondition */
         $this->validateKeys($keys);
         $results = [];
 
@@ -91,6 +90,9 @@ final class ArrayCache implements CacheInterface
         return $results;
     }
 
+    /**
+     * @param iterable<array-key, mixed> $values
+     */
     public function setMultiple(iterable $values, int|DateInterval|null $ttl = null): bool
     {
         $values = $this->iterableToArray($values);
@@ -106,7 +108,6 @@ final class ArrayCache implements CacheInterface
     public function deleteMultiple(iterable $keys): bool
     {
         $keys = $this->iterableToArray($keys);
-        /** @psalm-suppress RedundantCondition */
         $this->validateKeys($keys);
 
         foreach ($keys as $key) {
@@ -152,9 +153,9 @@ final class ArrayCache implements CacheInterface
     /**
      * Converts iterable to array.
      *
-     * @psalm-template T
-     * @psalm-param iterable<T> $iterable
-     * @psalm-return array<array-key,T>
+     * @template T
+     * @param iterable<T> $iterable
+     * @return array<array-key,T>
      */
     private function iterableToArray(iterable $iterable): array
     {
@@ -169,7 +170,7 @@ final class ArrayCache implements CacheInterface
     }
 
     /**
-     * @psalm-assert string[] $keys
+     * @param string[] $keys
      */
     private function validateKeys(array $keys): void
     {
@@ -178,6 +179,9 @@ final class ArrayCache implements CacheInterface
         }
     }
 
+    /**
+     * @param array<array-key, mixed> $values
+     */
     private function validateKeysOfValues(array $values): void
     {
         $keys = array_map(strval(...), array_keys($values));
