@@ -4,11 +4,16 @@ declare(strict_types=1);
 
 namespace Yiisoft\Cache\Tests;
 
+use DateInterval;
+use Psr\SimpleCache\CacheInterface as PsrSimpleCacheInterface;
 use Yiisoft\Cache\ArrayCache;
 use Yiisoft\Cache\Cache;
 use Yiisoft\Cache\Dependency\TagDependency;
 use Yiisoft\Cache\DependencyAwareCache;
 use Yiisoft\Cache\Metadata\CacheItem;
+use Yiisoft\Cache\Ttl;
+
+use function time;
 
 final class DependencyAwareCacheTest extends TestCase
 {
@@ -69,6 +74,89 @@ final class DependencyAwareCacheTest extends TestCase
         $this->assertSame('value', $this->handler->get('key')[0]);
     }
 
+    public function testSetWithTtl(): void
+    {
+        $this->psr->set('key', 'value', Ttl::seconds(60));
+
+        $this->assertSame('value', $this->psr->get('key'));
+        $this->assertSame(time() + 60, $this->getHandlerExpirations()['key']);
+    }
+
+    public function testSetWithForeverTtl(): void
+    {
+        $this->psr->set('key', 'value', Ttl::forever());
+
+        $this->assertSame('value', $this->psr->get('key'));
+        $this->assertSame(0, $this->getHandlerExpirations()['key']);
+    }
+
+    public function testSetMultipleWithTtl(): void
+    {
+        $this->psr->setMultiple(['key-1' => 'value-1', 'key-2' => 'value-2'], Ttl::minutes(1));
+
+        $this->assertSame(
+            ['key-1' => time() + 60, 'key-2' => time() + 60],
+            $this->getHandlerExpirations(),
+        );
+    }
+
+    public function testDateIntervalTtlIsPassedToHandlerAsIs(): void
+    {
+        $handler = new class implements PsrSimpleCacheInterface {
+            public int|DateInterval|null $lastTtl = null;
+
+            public function get(string $key, mixed $default = null): mixed
+            {
+                return $default;
+            }
+
+            public function set(string $key, mixed $value, int|DateInterval|null $ttl = null): bool
+            {
+                $this->lastTtl = $ttl;
+                return true;
+            }
+
+            public function delete(string $key): bool
+            {
+                return true;
+            }
+
+            public function clear(): bool
+            {
+                return true;
+            }
+
+            public function getMultiple(iterable $keys, mixed $default = null): iterable
+            {
+                return [];
+            }
+
+            public function setMultiple(iterable $values, int|DateInterval|null $ttl = null): bool
+            {
+                $this->lastTtl = $ttl;
+                return true;
+            }
+
+            public function deleteMultiple(iterable $keys): bool
+            {
+                return true;
+            }
+
+            public function has(string $key): bool
+            {
+                return false;
+            }
+        };
+        $interval = new DateInterval('PT1H');
+        $psr = new DependencyAwareCache($this->cache, $handler);
+
+        $psr->set('key', 'value', $interval);
+        $this->assertSame($interval, $handler->lastTtl);
+
+        $psr->setMultiple(['key' => 'value'], $interval);
+        $this->assertSame($interval, $handler->lastTtl);
+    }
+
     public function testGetAndHasAndSetWithDependency(): void
     {
         $value = $this->cache->getOrSet('key', fn(): string => 'value', null, new TagDependency('tag'));
@@ -125,5 +213,20 @@ final class DependencyAwareCacheTest extends TestCase
         $this->assertSame($dependency, $this->psr
             ->getRaw('key-2')[1]
             ->dependency());
+    }
+
+    /**
+     * @return array<string, int> Cache key => expiration timestamp in the ArrayCache handler.
+     */
+    private function getHandlerExpirations(): array
+    {
+        $expirations = [];
+        $values = $this->getInaccessibleProperty($this->handler, 'cache');
+
+        foreach ($values as $key => $value) {
+            $expirations[$key] = $value[1];
+        }
+
+        return $expirations;
     }
 }

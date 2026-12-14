@@ -6,6 +6,7 @@
 - Enh #154: Remove unnecessary files from Composer package (@mspirkov)
 - Enh #159: Explicitly import functions in "use" section (@vjik)
 - Bug #167: Fix passing `Ttl` object to `PrefixedCache::set()` and `PrefixedCache::setMultiple()` (@vjik)
+- Bug #167: Fix `DateInterval` TTL being converted to seconds in `Cache::psr()` instead of being passed to the cache handler as is (@vjik)
 
 ## 3.2.0 December 11, 2025
 

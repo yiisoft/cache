@@ -35,7 +35,7 @@ final class DependencyAwareCache implements PsrSimpleCacheInterface
 
     public function set(string $key, mixed $value, Ttl|int|DateInterval|null $ttl = null): bool
     {
-        return $this->handler->set($key, $value, Ttl::from($ttl)->toSeconds());
+        return $this->handler->set($key, $value, $ttl instanceof Ttl ? $ttl->toSeconds() : $ttl);
     }
 
     public function delete($key): bool
@@ -61,7 +61,7 @@ final class DependencyAwareCache implements PsrSimpleCacheInterface
 
     public function setMultiple(iterable $values, Ttl|int|DateInterval|null $ttl = null): bool
     {
-        return $this->handler->setMultiple($values, Ttl::from($ttl)->toSeconds());
+        return $this->handler->setMultiple($values, $ttl instanceof Ttl ? $ttl->toSeconds() : $ttl);
     }
 
     public function deleteMultiple($keys): bool
