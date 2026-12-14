@@ -147,7 +147,7 @@ final class CacheTest extends TestCase
         $this->assertSame('value', $cache->getOrSet('key', fn(): string => 'new-value'));
 
         $this->handler->clear();
-        $this->handler->set('key', ['value', new CacheItem('other-key', null, null)]);
+        $this->handler->set('key', ['value', new CacheItem('other-key', Ttl::forever(), null)]);
 
         $this->assertSame('new-value', $cache->getOrSet('key', fn(): string => 'new-value'));
     }
