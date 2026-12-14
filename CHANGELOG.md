@@ -2,9 +2,19 @@
 
 ## 3.2.1 under development
 
+- Chg #167: Deprecate passing `Ttl` object to PSR-16 methods of `PrefixedCache`, use seconds, `DateInterval` or
+  `null` instead (@vjik)
 - Enh #153: Explicitly import classes and functions in "use" section (@mspirkov)
 - Enh #154: Remove unnecessary files from Composer package (@mspirkov)
 - Enh #159: Explicitly import functions in "use" section (@vjik)
+- New #167: Allow passing `Ttl` object to `Cache::getOrSet()` (@vjik)
+- Enh #167: Normalize TTL in `Cache::getOrSet()` only when the value is not cached (@vjik)
+- Enh #167: Calculate expiration once for all values in `ArrayCache::setMultiple()` (@vjik)
+- New #167: Allow passing `Ttl` object to `TagDependency` constructor (@vjik)
+- Enh #167: Use `DateTimeImmutable` in `Ttl::fromInterval()` (@vjik)
+- Bug #167: Fix passing `Ttl` object to `PrefixedCache::set()` and `PrefixedCache::setMultiple()` (@vjik)
+- Bug #167: Fix `DateInterval` TTL being converted to seconds in `Cache::psr()` instead of being passed to the cache
+  handler as is (@vjik)
 
 ## 3.2.0 December 11, 2025
 

@@ -30,17 +30,17 @@ final class CacheItem
 
     /**
      * @param string $key The key that identifies the cache item.
-     * @param int|Ttl|null $ttl The TTL value of this item. null means infinity.
+     * @param Ttl $ttl The TTL value of this item.
      * @param Dependency|null $dependency The cache invalidation dependency or null for none.
      */
     public function __construct(
         private readonly string $key,
-        Ttl|int|null $ttl,
+        Ttl $ttl,
         private ?Dependency $dependency,
     ) {
-        $ttl = Ttl::from($ttl)->toSeconds();
+        $seconds = $ttl->toSeconds();
 
-        $this->expiry = ($ttl > 0) ? time() + $ttl : $ttl;
+        $this->expiry = $seconds !== null && $seconds > 0 ? time() + $seconds : $seconds;
         $this->updated = microtime(true);
     }
 

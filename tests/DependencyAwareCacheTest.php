@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Yiisoft\Cache\Tests;
 
+use DateInterval;
+use Psr\SimpleCache\CacheInterface as PsrSimpleCacheInterface;
 use Yiisoft\Cache\ArrayCache;
 use Yiisoft\Cache\Cache;
 use Yiisoft\Cache\Dependency\TagDependency;
@@ -67,6 +69,63 @@ final class DependencyAwareCacheTest extends TestCase
         $this->assertSame('value', $this->cache->getOrSet('key', static fn() => 'value'));
         $this->assertSame('value', $this->psr->get('key'));
         $this->assertSame('value', $this->handler->get('key')[0]);
+    }
+
+    public function testDateIntervalTtlIsPassedToHandlerAsIs(): void
+    {
+        $handler = new class implements PsrSimpleCacheInterface {
+            public int|DateInterval|null $lastTtl = null;
+
+            public function get(string $key, mixed $default = null): mixed
+            {
+                return $default;
+            }
+
+            public function set(string $key, mixed $value, int|DateInterval|null $ttl = null): bool
+            {
+                $this->lastTtl = $ttl;
+                return true;
+            }
+
+            public function delete(string $key): bool
+            {
+                return true;
+            }
+
+            public function clear(): bool
+            {
+                return true;
+            }
+
+            public function getMultiple(iterable $keys, mixed $default = null): iterable
+            {
+                return [];
+            }
+
+            public function setMultiple(iterable $values, int|DateInterval|null $ttl = null): bool
+            {
+                $this->lastTtl = $ttl;
+                return true;
+            }
+
+            public function deleteMultiple(iterable $keys): bool
+            {
+                return true;
+            }
+
+            public function has(string $key): bool
+            {
+                return false;
+            }
+        };
+        $interval = new DateInterval('PT1H');
+        $psr = new DependencyAwareCache($this->cache, $handler);
+
+        $psr->set('key', 'value', $interval);
+        $this->assertSame($interval, $handler->lastTtl);
+
+        $psr->setMultiple(['key' => 'value'], $interval);
+        $this->assertSame($interval, $handler->lastTtl);
     }
 
     public function testGetAndHasAndSetWithDependency(): void

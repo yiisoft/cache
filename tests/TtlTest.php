@@ -87,6 +87,19 @@ final class TtlTest extends TestCase
         $this->assertFalse($ttl->isForever());
     }
 
+    public function testIsForever(): void
+    {
+        $this->assertTrue(Ttl::forever()->isForever());
+        $this->assertTrue(Ttl::from(null)->isForever());
+        $this->assertFalse(Ttl::seconds(10)->isForever());
+    }
+
+    public function testValueProperty(): void
+    {
+        $this->assertSame(60, Ttl::minutes(1)->value);
+        $this->assertNull(Ttl::forever()->value);
+    }
+
     public function testToSeconds(): void
     {
         $this->assertSame(123, Ttl::seconds(123)->toSeconds());

@@ -49,18 +49,7 @@ final class ArrayCache implements CacheInterface
     public function set(string $key, mixed $value, int|DateInterval|null $ttl = null): bool
     {
         $this->validateKey($key);
-        $expiration = $this->ttlToExpiration(Ttl::from($ttl));
-
-        if ($expiration < 0) {
-            return $this->delete($key);
-        }
-
-        if (is_object($value)) {
-            $value = clone $value;
-        }
-
-        $this->cache[$key] = [$value, $expiration];
-        return true;
+        return $this->store($key, $value, $this->ttlToExpiration(Ttl::from($ttl)));
     }
 
     public function delete(string $key): bool
@@ -95,9 +84,10 @@ final class ArrayCache implements CacheInterface
     {
         $values = $this->iterableToArray($values);
         $this->validateKeysOfValues($values);
+        $expiration = $this->ttlToExpiration(Ttl::from($ttl));
 
         foreach ($values as $key => $value) {
-            $this->set((string) $key, $value, $ttl);
+            $this->store((string) $key, $value, $expiration);
         }
 
         return true;
@@ -131,17 +121,34 @@ final class ArrayCache implements CacheInterface
     }
 
     /**
-     * Converts TTL to expiration.
-     *
-     * @param Ttl $ttl
+     * Stores the value with the given expiration, deleting the key instead when the value is already expired.
+     */
+    private function store(string $key, mixed $value, int $expiration): bool
+    {
+        if ($expiration < 0) {
+            return $this->delete($key);
+        }
+
+        if (is_object($value)) {
+            $value = clone $value;
+        }
+
+        $this->cache[$key] = [$value, $expiration];
+        return true;
+    }
+
+    /**
+     * Converts TTL to expiration: `0` when there is no expiration, `-1` when the value is already expired,
+     * otherwise a UNIX timestamp.
      */
     private function ttlToExpiration(Ttl $ttl): int
     {
-        if ($ttl->isForever()) {
+        $seconds = $ttl->toSeconds();
+
+        if ($seconds === null) {
             return self::EXPIRATION_INFINITY;
         }
 
-        $seconds = $ttl->toSeconds();
         if ($seconds <= 0) {
             return self::EXPIRATION_EXPIRED;
         }

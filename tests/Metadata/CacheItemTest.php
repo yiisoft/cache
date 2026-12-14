@@ -11,6 +11,7 @@ use Yiisoft\Cache\Dependency\TagDependency;
 use Yiisoft\Cache\Exception\InvalidArgumentException;
 use Yiisoft\Cache\Metadata\CacheItem;
 use Yiisoft\Cache\Tests\TestCase;
+use Yiisoft\Cache\Ttl;
 
 use function time;
 
@@ -30,7 +31,7 @@ final class CacheItemTest extends TestCase
     {
         $item = new CacheItem(
             $key = 'key',
-            $ttl = 3600,
+            Ttl::seconds($ttl = 3600),
             $this->dependency,
         );
 
@@ -42,7 +43,7 @@ final class CacheItemTest extends TestCase
 
     public function testExpiredThatNeverExpires(): void
     {
-        $item = new CacheItem('key', null, null);
+        $item = new CacheItem('key', Ttl::forever(), null);
         $this->assertNull($item->expiry());
         $this->assertNull($item->dependency());
         $this->assertFalse($item->expired(1.0, $this->cache));
@@ -50,7 +51,7 @@ final class CacheItemTest extends TestCase
 
     public function testExpiredAndUpdate(): void
     {
-        $item = new CacheItem('key', 3600, $this->dependency);
+        $item = new CacheItem('key', Ttl::seconds(3600), $this->dependency);
         $this->assertFalse($item->expired(1.0, $this->cache));
 
         $item->update(time(), $this->dependency);
@@ -59,7 +60,7 @@ final class CacheItemTest extends TestCase
 
     public function testExpiredWithChangeDependency(): void
     {
-        $item = new CacheItem('key', 3600, $this->dependency);
+        $item = new CacheItem('key', Ttl::seconds(3600), $this->dependency);
         $this->assertFalse($item->expired(1.0, $this->cache));
 
         TagDependency::invalidate($this->cache, 'tag');
@@ -80,7 +81,7 @@ final class CacheItemTest extends TestCase
     #[DataProvider('probablyEarlyExpirationProvider')]
     public function testExpiredWithProbablyEarlyExpiration(float $beta, int $ttl, bool $expired): void
     {
-        $item = new CacheItem('key', $ttl, $this->dependency);
+        $item = new CacheItem('key', Ttl::seconds($ttl), $this->dependency);
 
         if ($expired) {
             $this->assertTrue($item->expired($beta, $this->cache));
@@ -91,7 +92,7 @@ final class CacheItemTest extends TestCase
 
     public function testExpiredThrownExceptionForInvalidBeta(): void
     {
-        $item = new CacheItem('key', null, null);
+        $item = new CacheItem('key', Ttl::forever(), null);
         $this->expectException(InvalidArgumentException::class);
         $item->expired(-0.1, $this->cache);
     }
