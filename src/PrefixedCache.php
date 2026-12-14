@@ -35,7 +35,7 @@ final class PrefixedCache implements PsrSimpleCacheInterface
 
     public function set(string $key, mixed $value, Ttl|int|DateInterval|null $ttl = null): bool
     {
-        return $this->cache->set($this->prefix . $key, $value, $ttl);
+        return $this->cache->set($this->prefix . $key, $value, $ttl instanceof Ttl ? $ttl->toSeconds() : $ttl);
     }
 
     public function delete(string $key): bool
@@ -70,7 +70,7 @@ final class PrefixedCache implements PsrSimpleCacheInterface
             $prefixedValues[$this->prefix . $key] = $value;
         }
 
-        return $this->cache->setMultiple($prefixedValues, $ttl);
+        return $this->cache->setMultiple($prefixedValues, $ttl instanceof Ttl ? $ttl->toSeconds() : $ttl);
     }
 
     public function deleteMultiple(iterable $keys): bool
