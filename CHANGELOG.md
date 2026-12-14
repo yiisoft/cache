@@ -9,6 +9,7 @@
 - Enh #167: Normalize TTL in `Cache::getOrSet()` only when the value is not cached (@vjik)
 - Enh #167: Calculate expiration once for all values in `ArrayCache::setMultiple()` (@vjik)
 - Enh #167: Allow passing `Ttl` object to `TagDependency` constructor (@vjik)
+- Enh #167: Use `DateTimeImmutable` in `Ttl::fromInterval()` and fix `Ttl` PHPDoc (@vjik)
 - Bug #167: Fix passing `Ttl` object to `PrefixedCache::set()` and `PrefixedCache::setMultiple()` (@vjik)
 - Bug #167: Fix `DateInterval` TTL being converted to seconds in `Cache::psr()` instead of being passed to the cache handler as is (@vjik)
 
