@@ -6,6 +6,7 @@ namespace Yiisoft\Cache\Dependency;
 
 use Yiisoft\Cache\CacheInterface;
 use Yiisoft\Cache\Exception\InvalidArgumentException;
+use Yiisoft\Cache\Ttl;
 
 use function json_encode;
 use function json_last_error_msg;
@@ -45,11 +46,15 @@ final class TagDependency extends Dependency
     /**
      * @param array|string $tags List of tag names for this dependency.
      * For a single tag, you may specify it as a string.
-     * @param int|null $ttl The TTL value of this item. null means infinity.
+     * @param Ttl|int|null $ttl The TTL value of this item. null means infinity.
      */
-    public function __construct(array|string $tags, ?int $ttl = null)
+    public function __construct(array|string $tags, Ttl|int|null $ttl = null)
     {
         $this->tags = (array) $tags;
+
+        if ($ttl instanceof Ttl) {
+            $ttl = $ttl->toSeconds();
+        }
 
         if ($ttl !== null && $ttl < 1) {
             throw new InvalidArgumentException(
