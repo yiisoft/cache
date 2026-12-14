@@ -33,6 +33,10 @@ final class DependencyAwareCache implements PsrSimpleCacheInterface
         return $this->checkAndGetValue($key, $value, $default);
     }
 
+    /**
+     * @param Ttl|int|DateInterval|null $ttl The TTL value of this item. `Ttl` is converted to seconds, other types are
+     * passed to the underlying cache as is.
+     */
     public function set(string $key, mixed $value, Ttl|int|DateInterval|null $ttl = null): bool
     {
         return $this->handler->set($key, $value, $ttl instanceof Ttl ? $ttl->toSeconds() : $ttl);
@@ -59,6 +63,10 @@ final class DependencyAwareCache implements PsrSimpleCacheInterface
         return $values;
     }
 
+    /**
+     * @param Ttl|int|DateInterval|null $ttl The TTL value of the items. `Ttl` is converted to seconds, other types are
+     * passed to the underlying cache as is.
+     */
     public function setMultiple(iterable $values, Ttl|int|DateInterval|null $ttl = null): bool
     {
         return $this->handler->setMultiple($values, $ttl instanceof Ttl ? $ttl->toSeconds() : $ttl);

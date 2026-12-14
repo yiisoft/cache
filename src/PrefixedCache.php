@@ -33,6 +33,10 @@ final class PrefixedCache implements PsrSimpleCacheInterface
         return $this->cache->get($this->prefix . $key, $default);
     }
 
+    /**
+     * @param Ttl|int|DateInterval|null $ttl The TTL value of this item. `Ttl` is converted to seconds, other types are
+     * passed to the wrapped cache as is.
+     */
     public function set(string $key, mixed $value, Ttl|int|DateInterval|null $ttl = null): bool
     {
         return $this->cache->set($this->prefix . $key, $value, $ttl instanceof Ttl ? $ttl->toSeconds() : $ttl);
@@ -59,6 +63,10 @@ final class PrefixedCache implements PsrSimpleCacheInterface
         return $this->cache->getMultiple($prefixedKeys, $default);
     }
 
+    /**
+     * @param Ttl|int|DateInterval|null $ttl The TTL value of the items. `Ttl` is converted to seconds, other types are
+     * passed to the wrapped cache as is.
+     */
     public function setMultiple(iterable $values, Ttl|int|DateInterval|null $ttl = null): bool
     {
         $prefixedValues = [];
