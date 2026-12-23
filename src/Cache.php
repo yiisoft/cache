@@ -135,11 +135,14 @@ final class Cache implements CacheInterface
         ?Dependency $dependency,
     ): mixed {
         $ttl = Ttl::from($ttl ?? $this->defaultTtl);
-        $value = $callable($this->psr);
 
+        // A change that is made while the value is computed must make the value outdated,
+        // so the dependency is evaluated first.
         if ($dependency !== null) {
             $dependency->evaluateDependency($this);
         }
+
+        $value = $callable($this->psr);
 
         $item = new CacheItem($key, $ttl, $dependency);
 
