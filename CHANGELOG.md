@@ -5,6 +5,7 @@
 - Enh #153: Explicitly import classes and functions in "use" section (@mspirkov)
 - Enh #154: Remove unnecessary files from Composer package (@mspirkov)
 - Enh #159: Explicitly import functions in "use" section (@vjik)
+- Bug #169: Fix `PrefixedCache::getMultiple()` returning prefixed keys instead of the requested ones (@KalimeroMK)
 
 ## 3.2.0 December 11, 2025
 
