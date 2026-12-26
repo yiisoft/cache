@@ -114,8 +114,12 @@ $cache = new Cache(new ArrayCache(), Ttl::minutes(5)); // default TTL is 5 minut
 
 $cache->getOrSet('key', fn () => 'value'); // uses the default TTL
 $cache->getOrSet('key2', fn () => 'value2', Ttl::seconds(30)); // 30 seconds
-$cache->getOrSet('key3', fn () => 'value3', Ttl::forever()); // no expiration, overrides the default TTL
+$cache->getOrSet('key3', fn () => 'value3', Ttl::forever()); // passes null to the handler, see the warning below
 ```
+
+> [!WARNING]
+> `Ttl::forever()` cancels the default TTL of `Cache`, but `null` is then passed to the underlying PSR-16 handler as is.
+> If the handler has its own default TTL, it may apply that TTL.
 
 ### Using `Ttl` with PSR-16 cache
 
