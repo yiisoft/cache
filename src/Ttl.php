@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Yiisoft\Cache;
 
 use DateInterval;
-use DateTime;
-use InvalidArgumentException;
-use TypeError;
+use DateTimeImmutable;
 
 use function is_int;
 use function is_string;
@@ -60,21 +58,18 @@ final class Ttl
     /**
      * Creates a Ttl object from various TTL representations.
      *
-     * Handles null, integers, numeric strings, DateInterval, and Ttl objects.
+     * - `null` means "forever";
+     * - an integer is a number of seconds;
+     * - a string is cast to an integer, so `'3600'` is an hour and a non-numeric string results in `0`,
+     *   i.e. the value expires immediately;
+     * - a {@see DateInterval} is converted to seconds, see {@see fromInterval()}.
      *
-     * @param DateInterval|int|string|Ttl|null $ttl Raw TTL value (string must be numeric, e.g., '3600')
-     *
-     * @throws TypeError For invalid TTL values types.
-     *
-     * @psalm-return self
-     *
-     * Example usage:
-     *  ```php
-     *  $ttl = Ttl::from(3600); // 1 hour
-     *  $ttl = Ttl::from('3600'); // 1 hour
-     *  $ttl = Ttl::from(new DateInterval('PT1H'));
-     *  $ttl = Ttl::from(null); // infinity
-     *  ```
+     * ```php
+     * $ttl = Ttl::from(3600); // 1 hour
+     * $ttl = Ttl::from('3600'); // 1 hour
+     * $ttl = Ttl::from(new DateInterval('PT1H')); // 1 hour
+     * $ttl = Ttl::from(null); // forever
+     * ```
      */
     public static function from(self|DateInterval|int|string|null $ttl): self
     {
@@ -88,17 +83,14 @@ final class Ttl
     }
 
     /**
-     * Creates a Ttl object from a DateInterval.
+     * Creates a Ttl object from a {@see DateInterval}.
      *
-     * @param DateInterval $interval The interval to convert to TTL.
-     *
-     * @throws InvalidArgumentException If the DateInterval results in a negative TTL.
-     *
-     * @return self TTL instance.
+     * The interval is counted from the Unix epoch (1970-01-01 UTC), so `P1M` is always 31 days and fractional seconds
+     * are discarded. An inverted interval results in a negative TTL.
      */
     public static function fromInterval(DateInterval $interval): self
     {
-        $seconds = (new DateTime('@0'))
+        $seconds = (new DateTimeImmutable('@0'))
             ->add($interval)
             ->getTimestamp();
 
@@ -171,8 +163,6 @@ final class Ttl
 
     /**
      * Get TTL value in seconds or null if forever.
-     *
-     * @return int|null
      */
     public function toSeconds(): ?int
     {

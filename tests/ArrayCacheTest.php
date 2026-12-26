@@ -259,7 +259,9 @@ final class ArrayCacheTest extends TestCase
     {
         return [
             [3, 'calculate_expiration'],
+            [Ttl::seconds(3), 'calculate_expiration'],
             [null, 0],
+            [0, -1],
             [-5, -1],
         ];
     }

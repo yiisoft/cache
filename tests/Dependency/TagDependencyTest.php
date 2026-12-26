@@ -4,14 +4,17 @@ declare(strict_types=1);
 
 namespace Yiisoft\Cache\Tests\Dependency;
 
+use PHPUnit\Framework\Attributes\TestWith;
 use Yiisoft\Cache\ArrayCache;
 use Yiisoft\Cache\CacheInterface;
 use Yiisoft\Cache\Cache;
 use Yiisoft\Cache\Dependency\TagDependency;
 use Yiisoft\Cache\Exception\InvalidArgumentException;
+use Yiisoft\Cache\Ttl;
 
 use function json_encode;
 use function md5;
+use function time;
 
 final class TagDependencyTest extends DependencyTestCase
 {
@@ -24,6 +27,19 @@ final class TagDependencyTest extends DependencyTestCase
         $data = $this->getInaccessibleProperty($arrayHandler, 'cache');
 
         $this->assertTrue(isset($data[md5(json_encode([TagDependency::class, 'tag']))]));
+        $this->assertSame('value', $cache->getOrSet('key', static fn() => null));
+    }
+
+    public function testCreateDependencyWithTtl(): void
+    {
+        $cache = $this->getCache();
+
+        $cache->getOrSet('key', static fn() => 'value', null, new TagDependency('tag', Ttl::hours(1)));
+        $arrayHandler = $this->getInaccessibleProperty($cache->psr(), 'handler');
+        $data = $this->getInaccessibleProperty($arrayHandler, 'cache');
+
+        $tagKey = md5(json_encode([TagDependency::class, 'tag']));
+        $this->assertSame(time() + 3600, $data[$tagKey][1]); // [value, expiration] in ArrayCache
         $this->assertSame('value', $cache->getOrSet('key', static fn() => null));
     }
 
@@ -52,10 +68,18 @@ final class TagDependencyTest extends DependencyTestCase
         $this->assertSame([], $this->getInaccessibleProperty($dependency, 'data'));
     }
 
-    public function testInvalidTtl(): void
+    #[TestWith([0])]
+    #[TestWith([-1])]
+    public function testInvalidTtl(int $ttl): void
     {
         $this->expectException(InvalidArgumentException::class);
-        new TagDependency('test', 0);
+        new TagDependency('test', $ttl);
+    }
+
+    public function testInvalidTtlObject(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        new TagDependency('test', Ttl::seconds(0));
     }
 
     public function testInvalidTag(): void
