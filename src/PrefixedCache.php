@@ -36,9 +36,16 @@ final class PrefixedCache implements PsrSimpleCacheInterface
         return $this->cache->get($this->prefix . $key, $default);
     }
 
+    /**
+     * @param Ttl|int|DateInterval|null $ttl The TTL value of this item. `Ttl` is converted to seconds, other types are
+     * passed to the wrapped cache as is.
+     *
+     * Passing a `Ttl` object is deprecated. Use the number of seconds (`Ttl::toSeconds()`), a `DateInterval` or `null`
+     * instead. It will be removed in the next major version.
+     */
     public function set(string $key, mixed $value, Ttl|int|DateInterval|null $ttl = null): bool
     {
-        return $this->cache->set($this->prefix . $key, $value, $ttl);
+        return $this->cache->set($this->prefix . $key, $value, $ttl instanceof Ttl ? $ttl->toSeconds() : $ttl);
     }
 
     public function delete(string $key): bool
@@ -75,6 +82,13 @@ final class PrefixedCache implements PsrSimpleCacheInterface
         return $values;
     }
 
+    /**
+     * @param Ttl|int|DateInterval|null $ttl The TTL value of the items. `Ttl` is converted to seconds, other types are
+     * passed to the wrapped cache as is.
+     *
+     * Passing a `Ttl` object is deprecated. Use the number of seconds (`Ttl::toSeconds()`), a `DateInterval` or `null`
+     * instead. It will be removed in the next major version.
+     */
     public function setMultiple(iterable $values, Ttl|int|DateInterval|null $ttl = null): bool
     {
         $prefixedValues = [];
@@ -86,7 +100,7 @@ final class PrefixedCache implements PsrSimpleCacheInterface
             $prefixedValues[$this->prefix . $key] = $value;
         }
 
-        return $this->cache->setMultiple($prefixedValues, $ttl);
+        return $this->cache->setMultiple($prefixedValues, $ttl instanceof Ttl ? $ttl->toSeconds() : $ttl);
     }
 
     public function deleteMultiple(iterable $keys): bool

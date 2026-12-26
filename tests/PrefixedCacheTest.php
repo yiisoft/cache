@@ -8,8 +8,10 @@ use Yiisoft\Cache\ArrayCache;
 use Yiisoft\Cache\Cache;
 use Yiisoft\Cache\Dependency\TagDependency;
 use Yiisoft\Cache\PrefixedCache;
+use Yiisoft\Cache\Ttl;
 
 use function array_keys;
+use function time;
 
 final class PrefixedCacheTest extends TestCase
 {
@@ -70,6 +72,36 @@ final class PrefixedCacheTest extends TestCase
         $this->assertSame($this->prefix . 'key', $this->getCacheKeys()[0]);
     }
 
+    public function testSetWithTtl(): void
+    {
+        $this->cache->set('key', 'value', Ttl::seconds(60));
+
+        $this->assertSame('value', $this->cache->get('key'));
+        $this->assertSame(time() + 60, $this->getCacheExpirations()['myapp_key']);
+    }
+
+    public function testSetWithForeverTtl(): void
+    {
+        $this->cache->set('key', 'value', Ttl::forever());
+
+        $this->assertSame('value', $this->cache->get('key'));
+        $this->assertSame(0, $this->getCacheExpirations()['myapp_key']);
+    }
+
+    public function testSetMultipleWithTtl(): void
+    {
+        $this->cache->setMultiple(['key-1' => 'value-1', 'key-2' => 'value-2'], Ttl::seconds(60));
+
+        $this->assertSame(
+            ['key-1' => 'value-1', 'key-2' => 'value-2'],
+            $this->cache->getMultiple(['key-1', 'key-2']),
+        );
+        $this->assertSame(
+            [$this->prefix . 'key-1' => time() + 60, $this->prefix . 'key-2' => time() + 60],
+            $this->getCacheExpirations(),
+        );
+    }
+
     public function testGetMultipleFromCacheCreatedWithPrefixedCache(): void
     {
         $cache = new Cache($this->cache);
@@ -98,10 +130,36 @@ final class PrefixedCacheTest extends TestCase
         $this->assertSame(2, $cache->getOrSet('key', $callable, null, new TagDependency('tag')));
     }
 
+    /**
+     * @return string[]
+     */
     private function getCacheKeys(): array
     {
+        return array_keys($this->getCacheValues());
+    }
+
+    /**
+     * @return array<string, int> Cache key => expiration timestamp.
+     */
+    private function getCacheExpirations(): array
+    {
+        $expirations = [];
+
+        foreach ($this->getCacheValues() as $key => $value) {
+            $expirations[$key] = $value[1];
+        }
+
+        return $expirations;
+    }
+
+    /**
+     * @return array<string, array{0: mixed, 1: int}>
+     */
+    private function getCacheValues(): array
+    {
         $cache = $this->getInaccessibleProperty($this->cache, 'cache');
-        $values = $this->getInaccessibleProperty($cache, 'cache');
-        return array_keys($values);
+
+        /** @var array<string, array{0: mixed, 1: int}> */
+        return $this->getInaccessibleProperty($cache, 'cache');
     }
 }
