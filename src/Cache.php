@@ -134,8 +134,6 @@ final class Cache implements CacheInterface
     ): mixed {
         $ttl = Ttl::from($ttl ?? $this->defaultTtl);
 
-        // A change that is made while the value is computed must make the value outdated,
-        // so the dependency is evaluated first.
         if ($dependency !== null) {
             $dependency->evaluateDependency($this);
         }

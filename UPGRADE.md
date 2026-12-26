@@ -10,3 +10,5 @@ application when you upgrade the package from one version to another.
 ## Upgrade from 3.x
 
 - Change method `normalize()` to static in `CacheKeyNormalizer` class.
+- `Cache::getOrSet()` evaluates the dependency before executing the callable. If the callable changes the state tracked
+  by its dependency, the value will be computed again on the next call. Move such changes out of the callable.
