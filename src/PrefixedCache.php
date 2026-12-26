@@ -7,6 +7,9 @@ namespace Yiisoft\Cache;
 use DateInterval;
 use Psr\SimpleCache\CacheInterface as PsrSimpleCacheInterface;
 
+use function strlen;
+use function substr;
+
 /**
  * PrefixedCache decorates any PSR-16 cache to add global prefix. It is added to every cache key so that it is unique
  * globally in the whole cache storage. It is recommended that you set a unique cache key prefix for each application
@@ -63,7 +66,20 @@ final class PrefixedCache implements PsrSimpleCacheInterface
             $prefixedKeys[] = $this->prefix . $key;
         }
 
-        return $this->cache->getMultiple($prefixedKeys, $default);
+        $prefixLength = strlen($this->prefix);
+        $values = [];
+
+        /** @var mixed $value */
+        foreach ($this->cache->getMultiple($prefixedKeys, $default) as $prefixedKey => $value) {
+            /**
+             * A numeric key is an integer when the wrapped cache returns an array.
+             *
+             * @psalm-suppress RedundantCastGivenDocblockType
+             */
+            $values[substr((string) $prefixedKey, $prefixLength)] = $value;
+        }
+
+        return $values;
     }
 
     /**

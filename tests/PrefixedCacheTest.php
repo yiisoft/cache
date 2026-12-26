@@ -6,6 +6,7 @@ namespace Yiisoft\Cache\Tests;
 
 use Yiisoft\Cache\ArrayCache;
 use Yiisoft\Cache\Cache;
+use Yiisoft\Cache\Dependency\TagDependency;
 use Yiisoft\Cache\PrefixedCache;
 use Yiisoft\Cache\Ttl;
 
@@ -45,15 +46,23 @@ final class PrefixedCacheTest extends TestCase
         $this->cache->setMultiple(['key-1' => 'value-1', 'key-2' => 'value-2'], 3600);
 
         $this->assertSame(
-            [$this->prefix . 'key-1' => 'value-1', $this->prefix . 'key-2' => 'value-2'],
+            ['key-1' => 'value-1', 'key-2' => 'value-2'],
             $this->cache->getMultiple(['key-1', 'key-2']),
         );
 
         $this->cache->deleteMultiple(['key-1', 'key-2']);
         $this->assertSame(
-            [$this->prefix . 'key-1' => null, $this->prefix . 'key-2' => null],
+            ['key-1' => null, 'key-2' => null],
             $this->cache->getMultiple(['key-1', 'key-2']),
         );
+    }
+
+    public function testGetMultipleWithNumericPrefixAndKeys(): void
+    {
+        $cache = new PrefixedCache(new ArrayCache(), '1');
+        $cache->setMultiple(['2' => 'value-2', '3' => 'value-3']);
+
+        $this->assertSame([2 => 'value-2', 3 => 'value-3'], $cache->getMultiple(['2', '3']));
     }
 
     public function testCreateCacheAndGetOrSet(): void
@@ -84,13 +93,41 @@ final class PrefixedCacheTest extends TestCase
         $this->cache->setMultiple(['key-1' => 'value-1', 'key-2' => 'value-2'], Ttl::seconds(60));
 
         $this->assertSame(
-            [$this->prefix . 'key-1' => 'value-1', $this->prefix . 'key-2' => 'value-2'],
+            ['key-1' => 'value-1', 'key-2' => 'value-2'],
             $this->cache->getMultiple(['key-1', 'key-2']),
         );
         $this->assertSame(
             [$this->prefix . 'key-1' => time() + 60, $this->prefix . 'key-2' => time() + 60],
             $this->getCacheExpirations(),
         );
+    }
+
+    public function testGetMultipleFromCacheCreatedWithPrefixedCache(): void
+    {
+        $cache = new Cache($this->cache);
+        $cache->getOrSet('key-1', static fn() => 'value-1');
+        $cache->getOrSet('key-2', static fn() => 'value-2');
+
+        $this->assertSame(
+            ['key-1' => 'value-1', 'key-2' => 'value-2', 'key-3' => 'default'],
+            $cache->psr()->getMultiple(['key-1', 'key-2', 'key-3'], 'default'),
+        );
+    }
+
+    public function testGetOrSetWithTagDependency(): void
+    {
+        $cache = new Cache($this->cache);
+        $calls = 0;
+        $callable = static function () use (&$calls): int {
+            return ++$calls;
+        };
+
+        $this->assertSame(1, $cache->getOrSet('key', $callable, null, new TagDependency('tag')));
+        $this->assertSame(1, $cache->getOrSet('key', $callable, null, new TagDependency('tag')));
+
+        TagDependency::invalidate($cache, 'tag');
+
+        $this->assertSame(2, $cache->getOrSet('key', $callable, null, new TagDependency('tag')));
     }
 
     /**
