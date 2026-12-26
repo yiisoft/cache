@@ -124,6 +124,7 @@ final class DependencyAwareCacheTest extends TestCase
         $psr->set('key', 'value', $interval);
         $this->assertSame($interval, $handler->lastTtl);
 
+        $handler->lastTtl = null;
         $psr->setMultiple(['key' => 'value'], $interval);
         $this->assertSame($interval, $handler->lastTtl);
     }

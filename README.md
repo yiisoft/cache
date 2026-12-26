@@ -119,8 +119,12 @@ $cache->getOrSet('key3', fn () => 'value3', Ttl::forever()); // no expiration, o
 
 ### Using `Ttl` with PSR-16 cache
 
-PSR-16 methods accept an integer number of seconds, a `DateInterval` object, or `null` for no expiration, so call
-`toSeconds()` to get the value:
+PSR-16 methods accept an integer number of seconds, a `DateInterval` object, or `null`. Call `toSeconds()` to get the
+value.
+
+> [!WARNING]
+> Passing `null` as a TTL to a PSR-16 method does not necessarily mean "no expiration": PSR-16 treats it as the
+> cache's default TTL, or as no expiration only if the cache has no default TTL.
 
 ```php
 use Yiisoft\Cache\ArrayCache;
@@ -132,7 +136,7 @@ $cache->set('key1', 'value1', Ttl::seconds(30)->toSeconds()); // 30 seconds
 $cache->set('key2', 'value2', Ttl::minutes(15)->toSeconds()); // 15 minutes
 $cache->set('key3', 'value3', Ttl::hours(2)->toSeconds());    // 2 hours
 $cache->set('key4', 'value4', Ttl::days(1)->toSeconds());     // 1 day
-$cache->set('key5', 'value5', Ttl::forever()->toSeconds());   // no expiration
+$cache->set('key5', 'value5', Ttl::forever()->toSeconds());   // null (uses the cache default TTL)
 ```
 
 `PrefixedCache` also accepts a `Ttl` object as is, but this is deprecated and will be removed in the next major
