@@ -16,6 +16,7 @@
 - Bug #167: Fix `DateInterval` TTL being converted to seconds in `Cache::psr()` instead of being passed to the cache
   handler as is (@vjik)
 - Bug #169: Fix `PrefixedCache::getMultiple()` returning prefixed keys instead of the requested ones (@KalimeroMK)
+- Bug #171: Fix `TagDependency` restoring a tag that was invalidated during the dependency evaluation (@alizoj)
 
 ## 3.2.0 December 11, 2025
 

@@ -24,8 +24,8 @@ use function microtime;
  * $cache->getOrSet('user_42_profile', '', null, new TagDependency('user-123'));
  * $cache->getOrSet('user_42_stats', '', null, new TagDependency('user-123'));
  *
- *  // setting a cache key to store data and tagging them with "user-123" with the specified TTL for the tag
- * $cache->getOrSet('user_42_profile', '', null, new TagDependency('user-123', 3600));
+ * // setting a cache key to store data and tagging it with "user-456" with the specified TTL for the tag
+ * $cache->getOrSet('user_43_profile', '', null, new TagDependency('user-456', 3600));
  *
  * // invalidating all keys tagged with "user-123"
  * TagDependency::invalidate($cache, 'user-123');
@@ -46,7 +46,8 @@ final class TagDependency extends Dependency
     /**
      * @param array|string $tags List of tag names for this dependency.
      * For a single tag, you may specify it as a string.
-     * @param Ttl|int|null $ttl The TTL value of this item. null means infinity.
+     * @param Ttl|int|null $ttl The TTL value of this item. null means infinity. It is applied when the tag is saved
+     * to the cache for the first time or after invalidation, using an existing tag doesn't extend its TTL.
      */
     public function __construct(array|string $tags, Ttl|int|null $ttl = null)
     {
@@ -94,15 +95,22 @@ final class TagDependency extends Dependency
             return [];
         }
 
-        $tags = [];
+        $tags = $this->getTagsData($cache);
+        $newTags = [];
 
-        foreach ($this->getTagsData($cache) as $tag => $time) {
-            $tags[$tag] = $time ?? microtime();
+        foreach ($tags as $tag => $time) {
+            if ($time === null) {
+                $newTags[$tag] = $tags[$tag] = microtime();
+            }
         }
 
-        $cache
-            ->psr()
-            ->setMultiple($tags, $this->ttl);
+        // Existing tags must not be written again: if a tag was invalidated after it had been read,
+        // writing would restore it together with all the outdated values associated with it.
+        if ($newTags !== []) {
+            $cache
+                ->psr()
+                ->setMultiple($newTags, $this->ttl);
+        }
 
         return $tags;
     }
