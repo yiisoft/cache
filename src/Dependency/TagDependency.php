@@ -24,8 +24,8 @@ use function microtime;
  * $cache->getOrSet('user_42_profile', '', null, new TagDependency('user-123'));
  * $cache->getOrSet('user_42_stats', '', null, new TagDependency('user-123'));
  *
- *  // setting a cache key to store data and tagging them with "user-123" with the specified TTL for the tag
- * $cache->getOrSet('user_42_profile', '', null, new TagDependency('user-123', 3600));
+ * // setting a cache key to store data and tagging it with "user-456" with the specified TTL for the tag
+ * $cache->getOrSet('user_43_profile', '', null, new TagDependency('user-456', 3600));
  *
  * // invalidating all keys tagged with "user-123"
  * TagDependency::invalidate($cache, 'user-123');
