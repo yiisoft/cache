@@ -257,6 +257,14 @@ Other dependencies:
 You may combine multiple dependencies using `Yiisoft\Cache\Dependency\AnyDependency`
 or `Yiisoft\Cache\Dependency\AllDependencies`.
 
+> [!WARNING]
+> The dependency is evaluated before the callable is executed, so the callable must not change the state tracked by its
+> dependency, for example, write to the file of a `FileDependency`. Otherwise, the value will be computed again on the
+> next call, and on every call if the callable changes that state each time.
+>
+> Use a separate dependency object for each nested call of `getOrSet()`, since a nested call evaluates the object again.
+> If the callable of a `TagDependency` may fail, its second argument limits how long the markers of the tags are kept.
+
 In order to implement your own dependency extend from `Yiisoft\Cache\Dependency\Dependency`.
 
 ### Cache stampede prevention

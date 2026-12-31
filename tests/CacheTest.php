@@ -83,6 +83,31 @@ final class CacheTest extends TestCase
         $this->assertSame('new-value', $value);
     }
 
+    public function testGetOrSetWithTagInvalidatedDuringComputation(): void
+    {
+        $cache = new Cache($this->handler);
+        $row = 'old';
+
+        $value = $cache->getOrSet(
+            'key',
+            function () use ($cache, &$row): string {
+                $value = $row;
+                // Another process changes the row now.
+                $row = 'new';
+                TagDependency::invalidate($cache, 'tag');
+                return $value;
+            },
+            null,
+            new TagDependency('tag'),
+        );
+        $this->assertSame('old', $value);
+
+        $value = $cache->getOrSet('key', function () use (&$row): string {
+            return $row;
+        }, null, new TagDependency('tag'));
+        $this->assertSame('new', $value);
+    }
+
     public function testGetOrSetWithTtlAndDependency(): void
     {
         $cache = new Cache($this->handler);

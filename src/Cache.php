@@ -133,11 +133,12 @@ final class Cache implements CacheInterface
         ?Dependency $dependency,
     ): mixed {
         $ttl = Ttl::from($ttl ?? $this->defaultTtl);
-        $value = $callable($this->psr);
 
         if ($dependency !== null) {
             $dependency->evaluateDependency($this);
         }
+
+        $value = $callable($this->psr);
 
         $item = new CacheItem($key, $ttl, $dependency);
 

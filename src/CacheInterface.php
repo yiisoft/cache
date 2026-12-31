@@ -47,6 +47,9 @@ interface CacheInterface
      * @param DateInterval|int|null $ttl The TTL of this value. If not set, default value is used.
      * @param Dependency|null $dependency The dependency of the cache value. If the dependency
      * changes, the corresponding value in the cache will be invalidated when it is fetched.
+     * The dependency is evaluated before `$callable` is executed, so `$callable` must not change the state tracked by
+     * the dependency. Otherwise, the value will be computed again on the next call, and on every call if `$callable`
+     * changes that state each time.
      * @param float $beta The value for calculating the range that is used for "Probably early expiration".
      * The larger the value, the larger the range. The default value is 1.0, which is sufficient in most cases.
      *

@@ -7,6 +7,7 @@
 - Enh #153: Explicitly import classes and functions in "use" section (@mspirkov)
 - Enh #154: Remove unnecessary files from Composer package (@mspirkov)
 - Enh #159: Explicitly import functions in "use" section (@vjik)
+- Bug #168: Evaluate the dependency before the value in `Cache::getOrSet()`, so that a change during the computation is noticed (@fatzin)
 - New #167: Allow passing `Ttl` object to `Cache::getOrSet()` (@vjik)
 - Enh #167: Normalize TTL in `Cache::getOrSet()` only when the value is not cached (@vjik)
 - Enh #167: Calculate expiration once for all values in `ArrayCache::setMultiple()` (@vjik)
